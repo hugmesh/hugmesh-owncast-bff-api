@@ -46,4 +46,7 @@
          RETURNING id. Registered LAST; one band above the current max (006). Adopts the
          merged mod-bff #36 / admin-bff #133 pattern. -->
     <include file="db/changelog/007-db-generated-uuid-pks.xml"/>
+    <!-- 008: multi-brand cut-over re-stamp (hugmesh-generator#344). Inert until exactly one
+         brand is configured; see its header. -->
+    <include file="db/changelog/008-restamp-default-domain.xml"/>
 </databaseChangeLog>
