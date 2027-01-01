@@ -478,24 +478,6 @@ Before opening a PR:
   security-slice test pattern in
   [`docs/testing/MULTI-ISSUER-SLICE.md`](docs/testing/MULTI-ISSUER-SLICE.md).
 
-## Going live from the browser
-
-`/bff/owncast/user/broadcast` lets a member stream without any extra program: the page records
-its camera or avatar and posts the recording in pieces of about a second.
-
-| Call | What it does |
-|---|---|
-| `GET` | whether this mesh can do it, and whether somebody (or you) is on air |
-| `POST` | go live; `409` while somebody else is, since the streaming server has one channel |
-| `POST /{id}/pieces/{number}` | the next piece, numbered from 0, in order, at most 4 MB |
-| `DELETE /{id}` | stop |
-
-The broadcast grant is checked on the start **and on every piece**, so a ban cuts a running stream
-within a second. The pieces are joined into one upload to `OWNCAST_INGEST_URL`, an ffmpeg that
-listens over HTTP and feeds the streaming server; it holds the stream key, this service does not.
-Unset, the page says that the mesh is not set up for it. A broadcast ends by itself after 20 seconds
-of silence. It is kept in memory, so run ONE replica of this service.
-
 ## License
 
 Released under the [MIT License](LICENSE).

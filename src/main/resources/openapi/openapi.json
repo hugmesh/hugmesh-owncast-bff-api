@@ -18,9 +18,6 @@
   }, {
     "name" : "Owncast Stream (self)",
     "description" : "A streamer's OWN stream + self-visibility (owncast_stream): get/upsert title+description, flip visibility internal<->public. Owner + brand server-derived from the JWT. A PUBLIC flip is gated server-side on an active broadcast grant (OwncastBroadcastGuard); ROLE_OWNCAST floor."
-  }, {
-    "name" : "Owncast Live",
-    "description" : "Going live from the browser (camera or avatar). ROLE_OWNCAST floor; an active broadcast grant is checked on the start and on every piece."
   } ],
   "paths" : {
     "/bff/owncast/user/stream" : {
@@ -133,102 +130,6 @@
           },
           "500" : {
             "description" : "Unexpected server error"
-          }
-        }
-      }
-    },
-    "/bff/owncast/user/broadcast" : {
-      "get" : {
-        "tags" : [ "Owncast Live" ],
-        "summary" : "Whether going live from the browser works on this mesh, and whether somebody (or the caller) is on air.",
-        "operationId" : "getLiveStatus",
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Status"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post" : {
-        "tags" : [ "Owncast Live" ],
-        "summary" : "Go live. Replaces the caller's own earlier broadcast.",
-        "operationId" : "startLive",
-        "responses" : {
-          "200" : {
-            "description" : "On air; send pieces to the returned id",
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/Status"
-                }
-              }
-            }
-          },
-          "403" : {
-            "description" : "No active broadcast grant, or banned"
-          },
-          "409" : {
-            "description" : "Somebody else is live"
-          },
-          "503" : {
-            "description" : "This mesh has no converter"
-          }
-        }
-      }
-    },
-    "/bff/owncast/user/broadcast/{id}/pieces/{number}" : {
-      "post" : {
-        "tags" : [ "Owncast Live" ],
-        "summary" : "The next piece of the recording (WebM or MP4 bytes), numbered from 0 and sent in order.",
-        "operationId" : "sendLivePiece",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "number",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int64"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/octet-stream" : {
-              "schema" : {
-                "type" : "string",
-                "format" : "binary"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "204" : {
-            "description" : "Passed on"
-          },
-          "403" : {
-            "description" : "The broadcast grant ended, or a ban; the stream is cut"
-          },
-          "409" : {
-            "description" : "A piece is missing"
-          },
-          "410" : {
-            "description" : "This broadcast has ended"
-          },
-          "413" : {
-            "description" : "The piece is too large"
           }
         }
       }
@@ -592,26 +493,6 @@
         }
       }
     },
-    "/bff/owncast/user/broadcast/{id}" : {
-      "delete" : {
-        "tags" : [ "Owncast Live" ],
-        "summary" : "Stop the caller's broadcast. Always allowed; nothing to stop is fine.",
-        "operationId" : "stopLive",
-        "parameters" : [ {
-          "name" : "id",
-          "in" : "path",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "responses" : {
-          "204" : {
-            "description" : "Off air"
-          }
-        }
-      }
-    },
     "/bff/owncast/admin/access/{accessType}/{userSubject}" : {
       "delete" : {
         "tags" : [ "Owncast Broadcast Access" ],
@@ -721,27 +602,6 @@
             "maxLength" : 16,
             "minLength" : 0,
             "type" : "string"
-          }
-        }
-      },
-      "Status" : {
-        "type" : "object",
-        "properties" : {
-          "available" : {
-            "type" : "boolean"
-          },
-          "live" : {
-            "type" : "boolean"
-          },
-          "mine" : {
-            "type" : "boolean"
-          },
-          "id" : {
-            "type" : "string"
-          },
-          "since" : {
-            "type" : "string",
-            "format" : "date-time"
           }
         }
       },

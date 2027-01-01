@@ -70,11 +70,6 @@ owncast:
     # player; the playbackUrl field will be absent from responses so the UI degrades
     # gracefully to the placeholder. Set OWNCAST_PLAYBACK_URL_TEMPLATE at deployment time.
     url-template: "${OWNCAST_PLAYBACK_URL_TEMPLATE:}"
-  live:
-    # The converter a browser's picture is passed to: an ffmpeg that listens over HTTP and feeds
-    # the streaming server over RTMP. It holds the stream key; this service never sees it.
-    # UNSET BY DEFAULT: the Go live page then says that this mesh is not set up for it.
-    ingest-url: "${OWNCAST_INGEST_URL:}"
 
 management:
   endpoints:
